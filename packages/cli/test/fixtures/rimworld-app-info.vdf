@@ -1,0 +1,233 @@
+"294100"
+{
+	"depots"
+	{
+		"294101"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"32"
+			}
+		}
+		"294104"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"64"
+			}
+		}
+		"294102"
+		{
+			"config"
+			{
+				"oslist"		"macos"
+			}
+		}
+		"294103"
+		{
+			"config"
+			{
+				"oslist"		"linux"
+			}
+		}
+		"367682"
+		{
+			"dlcappid"		"367682"
+		}
+		"367680"
+		{
+			"dlcappid"		"367680"
+		}
+		"367681"
+		{
+			"dlcappid"		"367681"
+		}
+		"1149641"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"32"
+			}
+			"dlcappid"		"1149640"
+		}
+		"1149644"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"64"
+			}
+			"dlcappid"		"1149640"
+		}
+		"1149642"
+		{
+			"config"
+			{
+				"oslist"		"macos"
+			}
+			"dlcappid"		"1149640"
+		}
+		"1149643"
+		{
+			"config"
+			{
+				"oslist"		"linux"
+			}
+			"dlcappid"		"1149640"
+		}
+		"294105"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"32"
+			}
+			"dlcappid"		"1392840"
+		}
+		"294106"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"64"
+			}
+			"dlcappid"		"1392840"
+		}
+		"294107"
+		{
+			"config"
+			{
+				"oslist"		"macos"
+			}
+			"dlcappid"		"1392840"
+		}
+		"294108"
+		{
+			"config"
+			{
+				"oslist"		"linux"
+			}
+			"dlcappid"		"1392840"
+		}
+		"367683"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"32"
+			}
+			"dlcappid"		"1826140"
+		}
+		"367684"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"64"
+			}
+			"dlcappid"		"1826140"
+		}
+		"367685"
+		{
+			"config"
+			{
+				"oslist"		"macos"
+			}
+			"dlcappid"		"1826140"
+		}
+		"367686"
+		{
+			"config"
+			{
+				"oslist"		"linux"
+			}
+			"dlcappid"		"1826140"
+		}
+		"294109"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"32"
+			}
+			"dlcappid"		"2380740"
+		}
+		"294110"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"64"
+			}
+			"dlcappid"		"2380740"
+		}
+		"294111"
+		{
+			"config"
+			{
+				"oslist"		"macos"
+			}
+			"dlcappid"		"2380740"
+		}
+		"294112"
+		{
+			"config"
+			{
+				"oslist"		"linux"
+			}
+			"dlcappid"		"2380740"
+		}
+		"294113"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"32"
+			}
+			"dlcappid"		"3022790"
+		}
+		"294114"
+		{
+			"config"
+			{
+				"oslist"		"windows"
+				"osarch"		"64"
+			}
+			"dlcappid"		"3022790"
+		}
+		"294115"
+		{
+			"config"
+			{
+				"oslist"		"macos"
+			}
+			"dlcappid"		"3022790"
+		}
+		"294116"
+		{
+			"config"
+			{
+				"oslist"		"linux"
+			}
+			"dlcappid"		"3022790"
+		}
+		"294117"
+		{
+			"config"
+			{
+				"oslist"		"linux"
+				"oscpu"		"arm64"
+			}
+		}
+		"branches"
+		{
+			"public"
+			{
+				"buildid"		"21374400"
+			}
+		}
+	}
+}

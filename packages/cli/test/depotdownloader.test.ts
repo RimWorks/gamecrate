@@ -15,9 +15,10 @@ import type { GamecrateError, RootConfig } from '../src/types'
 
 const FAKE = fileURLToPath(new URL('./fixtures/fake-depotdownloader.sh', import.meta.url))
 const FAKE_STEAMCMD = fileURLToPath(new URL('./fixtures/fake-steamcmd-app.sh', import.meta.url))
+const RIMWORLD_APP_INFO = fileURLToPath(new URL('./fixtures/rimworld-app-info.vdf', import.meta.url))
 const fakeEnv = [
   'FAKE_NO_TOKEN', 'FAKE_TOKEN_REJECTED', 'FAKE_LOGIN_FAIL', 'FAKE_BRANCH_FAIL', 'FAKE_NOT_OWNED', 'FAKE_EXIT',
-  'FAKE_BUILDID', 'FAKE_NO_DEPOTS',
+  'FAKE_BUILDID', 'FAKE_NO_DEPOTS', 'FAKE_APP_INFO',
 ]
 
 let tmp = ''
@@ -47,7 +48,7 @@ function config(over: Partial<RootConfig> = {}): RootConfig {
 
 async function fake(): Promise<{ root: string; cfg: RootConfig }> {
   const root = await mkdtemp(join(tmp, 'app-'))
-  return { root, cfg: { dataRoot: root, games: {}, depotdownloader: { path: FAKE } } }
+  return { root, cfg: { dataRoot: root, games: {}, depotdownloader: { path: FAKE }, steamcmd: { path: FAKE_STEAMCMD } } }
 }
 
 async function recordedArgv(root: string): Promise<string> {
@@ -108,6 +109,30 @@ describe('downloadAppWithDepotDownloader', () => {
     expect(argv).toContain(`-dir ${out.dir}`)
     expect(argv).not.toContain('-os')
     expect(argv).not.toContain('-branchpassword')
+    expect(argv).not.toContain('-depot')
+  })
+
+  test('an app with an arm64 depot downloads only the x64 linux depots', async () => {
+    process.env.FAKE_APP_INFO = RIMWORLD_APP_INFO
+    const { root, cfg } = await fake()
+    await downloadAppWithDepotDownloader(FAKE, cfg, { steamAppId: 294100, branch: 'public', dataRoot: root })
+    const argv = await recordedArgv(root)
+    expect(argv).toContain('-depot 294103 294108 294112 294116 367680 367681 367682 367686 1149643 -dir')
+    expect(argv).not.toContain('294117')
+    expect(argv).not.toContain('294104')
+    expect(argv).not.toContain('294102')
+  })
+
+  test('a windows download from an app with an arm64 depot names the 64-bit windows depots', async () => {
+    process.env.FAKE_APP_INFO = RIMWORLD_APP_INFO
+    const { root, cfg } = await fake()
+    await downloadAppWithDepotDownloader(FAKE, cfg, {
+      steamAppId: 294100, branch: 'public', depot: 'windows', dataRoot: root,
+    })
+    const argv = await recordedArgv(root)
+    expect(argv).toContain('-os windows -osarch 64 -depot 294104 294106 294110 294114 367680 367681 367682 367684 1149644 -dir')
+    expect(argv).not.toContain('294117')
+    expect(argv).not.toContain('294101')
   })
 
   test('a windows depot asks for the 64-bit windows depots', async () => {

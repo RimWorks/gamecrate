@@ -9,8 +9,9 @@ import { captureLive } from '../docker/run'
 import { Exit, GamecrateError } from '../types'
 import type { DepotOs, RootConfig } from '../types'
 import { lockDir } from './source'
+import type { AcfNode } from './acf'
 import {
-  appDownloadRoot, lastLines, publishedBuildId, steamAccount, steamHome, steamUnreachable,
+  appDownloadRoot, lastLines, publicAppInfo, publishedBuildId, steamAccount, steamHome, steamUnreachable,
 } from './steamcmd'
 import type { AppDownload } from './steamcmd'
 
@@ -121,6 +122,7 @@ export async function downloadAppWithDepotDownloader(binary: string, config: Roo
   dataRoot: string
 }): Promise<AppDownload> {
   const user = steamAccount(opts.dataRoot)
+  const depots = depotsFor(await publicAppInfo(config, opts.steamAppId), opts.depot ?? 'linux')
   const dir = appDownloadRoot(opts.dataRoot, opts.steamAppId, opts.branch, opts.depot)
   if (existsSync(join(dir, 'steamapps'))) rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
@@ -132,6 +134,7 @@ export async function downloadAppWithDepotDownloader(binary: string, config: Roo
     '-branch', opts.branch,
     ...(opts.password === undefined ? [] : ['-branchpassword', opts.password]),
     ...(opts.depot === undefined ? [] : ['-os', opts.depot, '-osarch', '64']),
+    ...(depots === null ? [] : ['-depot', ...depots.map(String)]),
     '-dir', dir,
   ]
 
@@ -166,6 +169,40 @@ export async function downloadAppWithDepotDownloader(binary: string, config: Roo
     Exit.Environment,
     lastLines(text, 4),
   )
+}
+
+/**
+ * The depots to name with `-depot` when the app has one tagged `oscpu arm64`, which
+ * depotdownloader's own filter cannot see. null when no depot carries that tag, so the download
+ * keeps depotdownloader's own choice. Naming depots turns its filters off, so this repeats them:
+ * the os, 64-bit, english, and no low-violence cut.
+ */
+export function depotsFor(app: AcfNode, os: DepotOs): number[] | null {
+  const depots = app.depots
+  if (typeof depots !== 'object') return null
+  let armTagged = false
+  const picked: number[] = []
+  for (const [id, depot] of Object.entries(depots)) {
+    if (!/^\d+$/.test(id) || typeof depot !== 'object' || Object.keys(depot).length === 0) continue
+    const config = depot.config
+    if (typeof config === 'object') {
+      if (config.oscpu === 'arm64') {
+        armTagged = true
+        continue
+      }
+      if (!matches(config.oslist, (value) => value.split(',').includes(os))) continue
+      if (!matches(config.osarch, (value) => value === '64')) continue
+      if (!matches(config.language, (value) => value === 'english')) continue
+      if (config.lowviolence === '1') continue
+    }
+    picked.push(Number(id))
+  }
+  return armTagged ? picked : null
+}
+
+/** An absent or empty key passes, the same way depotdownloader reads one. */
+function matches(value: string | AcfNode | undefined, test: (value: string) => boolean): boolean {
+  return typeof value !== 'string' || value === '' || test(value)
 }
 
 function needsLogin(user: string, why: string): GamecrateError {

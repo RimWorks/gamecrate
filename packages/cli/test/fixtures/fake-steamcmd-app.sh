@@ -4,6 +4,7 @@
 #
 # FAKE_APP_STATE an error state code. FAKE_UP_TO_DATE a tree that needs no transfer
 # FAKE_LOGIN_FAIL one of steam's login failure strings. FAKE_EXIT the exit code
+# FAKE_APP_INFO a file +app_info_print prints in place of the built-in app info
 
 PATH="/usr/bin:/bin:$PATH"
 
@@ -30,7 +31,9 @@ if [ -n "$FAKE_STEAM_TIMEOUT" ]; then
   exit "${FAKE_EXIT:-1}"
 fi
 
-if [ -n "$FAKE_LOGIN_FAIL" ]; then
+# an account's login failure, so the anonymous login gamecrate reads app info with still succeeds
+case " $* " in *" +login anonymous "*) anonymous=1 ;; *) anonymous="" ;; esac
+if [ -n "$FAKE_LOGIN_FAIL" ] && [ -z "$anonymous" ]; then
   printf 'Logging in user "tester" to Steam Public...\n%s\n' "$FAKE_LOGIN_FAIL"
   exit "${FAKE_EXIT:-1}"
 fi
@@ -58,6 +61,12 @@ while [ $# -gt 0 ]; do
     *) shift ;;
   esac
 done
+
+if [ -n "$info" ] && [ -n "$FAKE_APP_INFO" ]; then
+  printf 'AppID : %s, change number : 1\n' "$appid"
+  cat "$FAKE_APP_INFO"
+  exit "${FAKE_EXIT:-0}"
+fi
 
 if [ -n "$info" ]; then
   # public first and on purpose: a parser that takes the first buildid it sees reads 111 here

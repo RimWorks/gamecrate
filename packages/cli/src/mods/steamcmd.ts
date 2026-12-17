@@ -16,6 +16,8 @@ import { Exit, GamecrateError } from '../types'
 import type { DepotOs, GameConfig, RootConfig } from '../types'
 import type { TaskState } from '../cli/taskboard'
 import { lockDir } from './source'
+import { parseAcf } from './acf'
+import type { AcfNode } from './acf'
 
 export const STEAMCMD_IMAGE = 'steamcmd/steamcmd'
 
@@ -502,6 +504,58 @@ export async function publishedBuildId(
   const found = buildIdFor(output, branch)
   if (found === null) warn(`steam named no buildid for "${branch}". steamcmd said: ${lastLines(output, 4)}`)
   return found
+}
+
+/**
+ * The app's section of steam's public app info, read with an anonymous login, so a runner that
+ * only holds a depotdownloader token can still see the depot list.
+ */
+export async function publicAppInfo(config: RootConfig, appId: number): Promise<AcfNode> {
+  mkdirSync(steamHome(config.dataRoot), { recursive: true })
+  const release = await lockDir(steamHome(config.dataRoot))
+  let output: string
+  try {
+    const runner = resolveSteamcmd(config)
+    output = spawnSteamcmd([
+      ...runner.argv,
+      '+@ShutdownOnFailedCommand', '1',
+      '+@NoPromptForPassword', '1',
+      '+login', 'anonymous',
+      '+app_info_update', '1',
+      '+app_info_print', String(appId),
+      '+quit',
+    ], runner)
+  } finally {
+    await release()
+  }
+  if (BOOTSTRAP_FAILED.test(output)) throw bootstrapFailed(steamHome(config.dataRoot))
+  if (STEAM_UNREACHABLE.test(output)) throw steamUnreachable(appId)
+  const block = appBlock(output, appId)
+  if (block === null) {
+    throw new GamecrateError(`steam returned no app info for app ${appId}`, Exit.Environment, lastLines(output, 4))
+  }
+  const app = parseAcf(block)[String(appId)]
+  return typeof app === 'object' ? app : {}
+}
+
+/** The `"<appid>" { ... }` block out of steamcmd's chatter, braces matched outside quotes. */
+export function appBlock(output: string, appId: number): string | null {
+  const start = output.search(new RegExp(`"${appId}"\\s*\\{`))
+  if (start < 0) return null
+  let depth = 0
+  let quoted = false
+  for (let i = output.indexOf('{', start); i < output.length; i++) {
+    const ch = output[i]
+    if (ch === '\\' && quoted) {
+      i++
+      continue
+    }
+    if (ch === '"') quoted = !quoted
+    if (quoted) continue
+    if (ch === '{') depth++
+    if (ch === '}' && --depth === 0) return output.slice(start, i + 1)
+  }
+  return null
 }
 
 /** The tail of a captured run, joined onto one line so a log keeps it together. */
